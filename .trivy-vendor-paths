@@ -1,0 +1,7 @@
+# Sonarr's own files inside the image (the official release archive, with its
+# bundled .NET runtime and libraries). Vulnerabilities in these are fixed only
+# by a new Sonarr release, so the scan gate skips them. They are still scanned
+# and reported (run summary, report artifact, Security tab, vuln attestation).
+# One Trivy --skip-dirs pattern per line.
+/app/sonarr
+/app/sonarr/**
