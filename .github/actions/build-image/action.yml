@@ -11,8 +11,6 @@ inputs:
     required: true
   version:
     required: true
-  url:
-    required: true
   sha256:
     required: true
   source-date-epoch:
@@ -46,7 +44,7 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           SONARR_VERSION=${{ inputs.version }}
-          SONARR_URL=${{ inputs.url }}
+          SONARR_ARCH=${{ inputs.arch == 'amd64' && 'x64' || 'arm64' }}
           SONARR_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
         labels: |
@@ -74,7 +72,7 @@ runs:
         platforms: linux/${{ inputs.arch }}
         build-args: |
           SONARR_VERSION=${{ inputs.version }}
-          SONARR_URL=${{ inputs.url }}
+          SONARR_ARCH=${{ inputs.arch == 'amd64' && 'x64' || 'arm64' }}
           SONARR_SHA256=${{ inputs.sha256 }}
           APK_REFRESH=${{ github.run_id }}
         labels: |

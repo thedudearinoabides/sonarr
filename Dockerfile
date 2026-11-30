@@ -2,8 +2,8 @@
 #
 # The fetch stage downloads Sonarr's official musl build from its GitHub
 # release and BuildKit checks it against the SHA-256 that GitHub publishes for
-# that release asset (CI passes URL and checksum as build args). Nothing from
-# the download is executed at build time.
+# that release asset (CI passes version, architecture and checksum as build
+# args). Nothing from the download is executed at build time.
 #
 # The final image has only Alpine, the shared libraries Sonarr needs, and
 # Sonarr itself (read-only, owned by root). It runs as a non-root user; any
@@ -12,18 +12,20 @@
 FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS fetch
 
 ARG SONARR_VERSION
-ARG SONARR_URL
+# x64 or arm64
+ARG SONARR_ARCH
 ARG SONARR_SHA256
 
-ADD --checksum=sha256:${SONARR_SHA256} ${SONARR_URL} /tmp/sonarr.tar.gz
+ADD --checksum=sha256:${SONARR_SHA256} https://github.com/Sonarr/Sonarr/releases/download/v${SONARR_VERSION}/Sonarr.main.${SONARR_VERSION}.linux-musl-${SONARR_ARCH}.tar.gz /tmp/sonarr.tar.gz
 
-# Sonarr.Update is the self-updater; the image is immutable, so it goes.
-# package_info tells Sonarr it is managed by Docker, so the UI never tries to
-# update itself.
+# Removed: Sonarr.Update (the self-updater; the image is immutable), the
+# Windows service helpers and debug symbols. package_info tells Sonarr it is
+# managed by Docker, so the UI never tries to update itself.
 RUN set -eu; \
     mkdir -p /out/app/sonarr/bin /out/config; \
     tar -xzf /tmp/sonarr.tar.gz -C /out/app/sonarr/bin --strip-components=1; \
-    rm -rf /out/app/sonarr/bin/Sonarr.Update; \
+    rm -rf /out/app/sonarr/bin/Sonarr.Update /out/app/sonarr/bin/ServiceInstall /out/app/sonarr/bin/ServiceUninstall; \
+    find /out/app/sonarr/bin -name '*.pdb' -type f -delete; \
     printf 'UpdateMethod=docker\nBranch=main\nPackageVersion=%s\nPackageAuthor=[thedudearinoabides/sonarr](https://github.com/thedudearinoabides/sonarr)\n' \
       "${SONARR_VERSION}" > /out/app/sonarr/package_info; \
     chmod -R u=rwX,go=rX /out/app; \

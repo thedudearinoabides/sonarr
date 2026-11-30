@@ -176,11 +176,10 @@ jobs:
           persist-credentials: false
 
       - name: Build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}
-          url: ${{ matrix.arch == 'amd64' && needs.resolve.outputs.url_amd64 || needs.resolve.outputs.url_arm64 }}
           sha256: ${{ matrix.arch == 'amd64' && needs.resolve.outputs.sha256_amd64 || needs.resolve.outputs.sha256_arm64 }}
           source-date-epoch: ${{ needs.resolve.outputs.epoch }}
           cache-write: "true"
@@ -286,11 +285,10 @@ jobs:
       # Same inputs, build time and cache as the tested build.
       - name: Rebuild from cache and push by digest
         id: build
-        uses: ./.github/actions/build-image
+        uses: $/.github/actions/build-image
         with:
           arch: ${{ matrix.arch }}
           version: ${{ needs.resolve.outputs.version }}
-          url: ${{ matrix.arch == 'amd64' && needs.resolve.outputs.url_amd64 || needs.resolve.outputs.url_arm64 }}
           sha256: ${{ matrix.arch == 'amd64' && needs.resolve.outputs.sha256_amd64 || needs.resolve.outputs.sha256_arm64 }}
           source-date-epoch: ${{ needs.resolve.outputs.epoch }}
           image: ${{ needs.resolve.outputs.image }}
