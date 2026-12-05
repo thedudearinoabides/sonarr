@@ -23,7 +23,8 @@ What makes it different from most Sonarr images:
 
 ## How the image is made
 
-The [build workflow](.github/workflows/build.yaml) runs on every push and
+The [build workflow](.github/workflows/build.yaml), which calls the shared
+[container-ci](https://github.com/thedudearinoabides/container-ci) pipeline, runs on every push and
 pull request, daily, and on demand:
 
 1. Asks GitHub for the newest `Sonarr/Sonarr` release and reads the SHA-256
@@ -67,7 +68,9 @@ The image signature:
 
 ```sh
 cosign verify ghcr.io/thedudearinoabides/sonarr:latest \
-  --certificate-identity-regexp '^https://github.com/thedudearinoabides/sonarr/\.github/workflows/build\.yaml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+  --certificate-github-workflow-repository thedudearinoabides/sonarr \
+  --certificate-github-workflow-ref refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -90,7 +93,8 @@ are published so you can decide for yourself:
 
   ```sh
   cosign verify-attestation --type vuln \
-    --certificate-identity-regexp '^https://github.com/thedudearinoabides/sonarr/' \
+    --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+    --certificate-github-workflow-repository thedudearinoabides/sonarr \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     ghcr.io/thedudearinoabides/sonarr:latest | jq -r .payload | base64 -d | jq .predicate
   ```
