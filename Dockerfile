@@ -9,7 +9,7 @@
 # Sonarr itself (read-only, owned by root). It runs as a non-root user; any
 # UID/GID works (--user), only /config needs to be writable.
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS fetch
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS fetch
 
 ARG SONARR_VERSION
 # x64 or arm64
@@ -33,7 +33,7 @@ RUN set -eu; \
     chown 65532:65532 /out/config; \
     chmod 0750 /out/config
 
-FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 ARG SONARR_VERSION
 ENV SONARR_VERSION=${SONARR_VERSION} \
